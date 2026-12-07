@@ -1,0 +1,1337 @@
+{
+  "info": {
+    "_postman_id": "f1n-pay-api-2026-11-20",
+    "name": "FinPay API",
+    "description": "Полная коллекция для тестирования FinPay API (Express + PostgreSQL). Включает все эндпоинты: auth, users, cards, transactions, bills, tax-bills, atms, exchange, savings, branches, interest-rates, notifications, messages, beneficiaries, transfer, withdraw, search.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "cardId", "value": "", "type": "string" },
+    { "key": "billId", "value": "b0000000-0000-0000-0000-000000000001", "type": "string" },
+    { "key": "taxBillId", "value": "7b000000-0000-0000-0000-000000000001", "type": "string" },
+    { "key": "savingsId", "value": "", "type": "string" },
+    { "key": "beneficiaryId", "value": "", "type": "string" },
+    { "key": "recipientId", "value": "", "type": "string" },
+    { "key": "conversationId", "value": "", "type": "string" },
+    { "key": "notificationId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] },
+            "description": "Проверка живости API и подключения к БД."
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('success true', () => pm.expect(pm.response.json().success).to.eql(true));"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "POST /api/auth/register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+79001234567\",\n  \"fullName\": \"Иван Петров\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 201', () => pm.response.to.have.status(201));",
+                "const json = pm.response.json();",
+                "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }",
+                "pm.test('token saved', () => pm.expect(pm.collectionVariables.get('token')).to.be.a('string').and.not.empty);"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "POST /api/auth/login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+79001234567\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "const json = pm.response.json();",
+                "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "POST /api/auth/login (негативный: неверный пароль)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+79001234567\",\n  \"password\": \"wrongpass\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 401', () => pm.response.to.have.status(401));"] }
+          }]
+        },
+        {
+          "name": "POST /api/auth/change-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recentPassword\": \"secret123\",\n  \"newPassword\": \"newsecret123\",\n  \"confirmPassword\": \"newsecret123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/change-password", "host": ["{{baseUrl}}"], "path": ["api", "auth", "change-password"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "POST /api/auth/refresh-token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/refresh-token", "host": ["{{baseUrl}}"], "path": ["api", "auth", "refresh-token"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "const json = pm.response.json();",
+                "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "POST /api/auth/forgot-password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+79001234567\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/forgot-password", "host": ["{{baseUrl}}"], "path": ["api", "auth", "forgot-password"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "POST /api/auth/verify-otp",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+79001234567\",\n  \"otp_code\": \"123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/verify-otp", "host": ["{{baseUrl}}"], "path": ["api", "auth", "verify-otp"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "GET /api/users/me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/users/me", "host": ["{{baseUrl}}"], "path": ["api", "users", "me"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('success true', () => pm.expect(pm.response.json().success).to.eql(true));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "GET /api/users/me (без токена)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/users/me", "host": ["{{baseUrl}}"], "path": ["api", "users", "me"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 401', () => pm.response.to.have.status(401));"] }
+          }]
+        },
+        {
+          "name": "PUT /api/users/me",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ivan@example.com\",\n  \"city\": \"Москва\",\n  \"country\": \"RU\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/me", "host": ["{{baseUrl}}"], "path": ["api", "users", "me"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "PATCH /api/users/me/biometric",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"biometric_enabled\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/me/biometric", "host": ["{{baseUrl}}"], "path": ["api", "users", "me", "biometric"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "PATCH /api/users/me/language",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"language\": \"en\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users/me/language", "host": ["{{baseUrl}}"], "path": ["api", "users", "me", "language"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "GET /api/users/me/notifications-count",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/users/me/notifications-count", "host": ["{{baseUrl}}"], "path": ["api", "users", "me", "notifications-count"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Cards",
+      "item": [
+        {
+          "name": "GET /api/cards",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/cards", "host": ["{{baseUrl}}"], "path": ["api", "cards"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "const json = pm.response.json();",
+                "pm.test('data is array', () => pm.expect(json.data).to.be.an('array'));",
+                "if (json.data && json.data.length > 0) { pm.collectionVariables.set('cardId', json.data[0].id); }"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "POST /api/cards (добавить карту)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_number\": \"4276550012345678\",\n  \"card_type\": \"Visa\",\n  \"expires_at\": \"2028-12-31\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/cards", "host": ["{{baseUrl}}"], "path": ["api", "cards"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 201', () => pm.response.to.have.status(201));",
+                "const json = pm.response.json();",
+                "if (json.data && json.data.id) { pm.collectionVariables.set('cardId', json.data.id); }"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "GET /api/cards/:id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/cards/{{cardId}}", "host": ["{{baseUrl}}"], "path": ["api", "cards", "{{cardId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "GET /api/cards/:id/statements",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/cards/{{cardId}}/statements?limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "cards", "{{cardId}}", "statements"],
+              "query": [{ "key": "limit", "value": "20" }]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "PATCH /api/cards/:id/status (block)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"blocked\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/cards/{{cardId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "cards", "{{cardId}}", "status"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "PATCH /api/cards/:id/status (unblock)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/cards/{{cardId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "cards", "{{cardId}}", "status"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "PATCH /api/cards/:id/status (негативный: неверный статус)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"frozen\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/cards/{{cardId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "cards", "{{cardId}}", "status"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"] }
+          }]
+        },
+        {
+          "name": "DELETE /api/cards/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/cards/{{cardId}}", "host": ["{{baseUrl}}"], "path": ["api", "cards", "{{cardId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "GET /api/transactions (все)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?limit=20&offset=0",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions"],
+              "query": [
+                { "key": "limit", "value": "20" },
+                { "key": "offset", "value": "0" }
+              ]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('data is array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "GET /api/transactions?type=income",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?type=income&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions"],
+              "query": [
+                { "key": "type", "value": "income" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "const data = pm.response.json().data || [];",
+                "pm.test('all amounts > 0', () => data.every(t => Number(t.amount) > 0));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "GET /api/transactions?type=expense",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?type=expense&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transactions"],
+              "query": [
+                { "key": "type", "value": "expense" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "const data = pm.response.json().data || [];",
+                "pm.test('all amounts < 0', () => data.every(t => Number(t.amount) < 0));"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Bills",
+      "item": [
+        {
+          "name": "GET /api/bills/profiles",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/bills/profiles", "host": ["{{baseUrl}}"], "path": ["api", "bills", "profiles"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('data is array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "GET /api/bills/find (поиск по коду)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/bills/find?code=2468",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bills", "find"],
+              "query": [{ "key": "code", "value": "2468" }]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "const json = pm.response.json();",
+                "if (json.data && json.data.id) { pm.collectionVariables.set('billId', json.data.id); }"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "GET /api/bills/:id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/bills/{{billId}}", "host": ["{{baseUrl}}"], "path": ["api", "bills", "{{billId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "POST /api/bills/pay (счёт)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bill_id\": \"{{billId}}\",\n  \"account_id\": \"{{cardId}}\",\n  \"amount\": 480.00,\n  \"otp_code\": \"123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/bills/pay", "host": ["{{baseUrl}}"], "path": ["api", "bills", "pay"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('transactionId present', () => pm.expect(pm.response.json().data.transactionId).to.be.a('string'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "POST /api/bills/pay (негативный: неверный OTP)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bill_id\": \"{{billId}}\",\n  \"account_id\": \"{{cardId}}\",\n  \"amount\": 480.00,\n  \"otp_code\": \"000000\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/bills/pay", "host": ["{{baseUrl}}"], "path": ["api", "bills", "pay"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Tax Bills",
+      "item": [
+        {
+          "name": "GET /api/tax-bills",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/tax-bills", "host": ["{{baseUrl}}"], "path": ["api", "tax-bills"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "const json = pm.response.json();",
+                "if (json.data && json.data.length > 0) { pm.collectionVariables.set('taxBillId', json.data[0].id); }"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "GET /api/tax-bills/:id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/tax-bills/{{taxBillId}}", "host": ["{{baseUrl}}"], "path": ["api", "tax-bills", "{{taxBillId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "POST /api/bills/pay (налог)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tax_bill_id\": \"{{taxBillId}}\",\n  \"account_id\": \"{{cardId}}\",\n  \"amount\": 12500.00,\n  \"otp_code\": \"123456\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/bills/pay", "host": ["{{baseUrl}}"], "path": ["api", "bills", "pay"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "ATMs",
+      "item": [
+        {
+          "name": "GET /api/atms (все)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/atms", "host": ["{{baseUrl}}"], "path": ["api", "atms"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('data is array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "GET /api/atms?city=Москва",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/atms?city=Москва&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "atms"],
+              "query": [
+                { "key": "city", "value": "Москва" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "GET /api/atms?type=atm",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/atms?type=atm",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "atms"],
+              "query": [{ "key": "type", "value": "atm" }]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Branches",
+      "item": [
+        {
+          "name": "GET /api/branches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/branches", "host": ["{{baseUrl}}"], "path": ["api", "branches"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('data is array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "GET /api/branches?city=Secaucus",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/branches?city=Secaucus",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "branches"],
+              "query": [{ "key": "city", "value": "Secaucus" }]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Exchange Rates",
+      "item": [
+        {
+          "name": "GET /api/exchange-rates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/exchange-rates", "host": ["{{baseUrl}}"], "path": ["api", "exchange-rates"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('data is array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "POST /api/exchange (конвертация)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_currency\": \"USD\",\n  \"to_currency\": \"RUB\",\n  \"amount\": 100\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/exchange", "host": ["{{baseUrl}}"], "path": ["api", "exchange"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('converted_amount present', () => pm.expect(pm.response.json().data.converted_amount).to.be.a('number'));"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Interest Rates",
+      "item": [
+        {
+          "name": "GET /api/interest-rates",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/interest-rates", "host": ["{{baseUrl}}"], "path": ["api", "interest-rates"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('data is array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Savings",
+      "item": [
+        {
+          "name": "GET /api/savings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/savings", "host": ["{{baseUrl}}"], "path": ["api", "savings"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "const json = pm.response.json();",
+                "if (json.data && json.data.length > 0) { pm.collectionVariables.set('savingsId', json.data[0].id); }"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "POST /api/savings (создать вклад)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": \"{{cardId}}\",\n  \"amount\": 5000,\n  \"term_months\": 12,\n  \"interest_rate\": 5.0\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/savings", "host": ["{{baseUrl}}"], "path": ["api", "savings"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 201', () => pm.response.to.have.status(201));",
+                "const json = pm.response.json();",
+                "if (json.data && json.data.id) { pm.collectionVariables.set('savingsId', json.data.id); }"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "POST /api/savings (негативный: сумма < 1000)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": \"{{cardId}}\",\n  \"amount\": 500,\n  \"term_months\": 12,\n  \"interest_rate\": 5.0\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/savings", "host": ["{{baseUrl}}"], "path": ["api", "savings"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"] }
+          }]
+        },
+        {
+          "name": "GET /api/savings/:id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/savings/{{savingsId}}", "host": ["{{baseUrl}}"], "path": ["api", "savings", "{{savingsId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "POST /api/savings/:id/topup",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000,\n  \"account_id\": \"{{cardId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/savings/{{savingsId}}/topup", "host": ["{{baseUrl}}"], "path": ["api", "savings", "{{savingsId}}", "topup"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "POST /api/savings/:id/withdraw",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 500,\n  \"account_id\": \"{{cardId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/savings/{{savingsId}}/withdraw", "host": ["{{baseUrl}}"], "path": ["api", "savings", "{{savingsId}}", "withdraw"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "GET /api/notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/notifications", "host": ["{{baseUrl}}"], "path": ["api", "notifications"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "const json = pm.response.json();",
+                "if (json.data && json.data.length > 0) { pm.collectionVariables.set('notificationId', json.data[0].id); }"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "GET /api/notifications?unread_only=true",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications?unread_only=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "notifications"],
+              "query": [{ "key": "unread_only", "value": "true" }]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "GET /api/notifications/:id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/notifications/{{notificationId}}", "host": ["{{baseUrl}}"], "path": ["api", "notifications", "{{notificationId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "PATCH /api/notifications/:id/read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/notifications/{{notificationId}}/read", "host": ["{{baseUrl}}"], "path": ["api", "notifications", "{{notificationId}}", "read"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "item": [
+        {
+          "name": "GET /api/messages",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/messages", "host": ["{{baseUrl}}"], "path": ["api", "messages"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "const json = pm.response.json();",
+                "if (json.data && json.data.length > 0) { pm.collectionVariables.set('conversationId', json.data[0].id); }"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "GET /api/messages/:id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/messages/{{conversationId}}", "host": ["{{baseUrl}}"], "path": ["api", "messages", "{{conversationId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "POST /api/messages/:id (отправить сообщение)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message_text\": \"Здравствуйте, у меня вопрос по счёту\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/messages/{{conversationId}}", "host": ["{{baseUrl}}"], "path": ["api", "messages", "{{conversationId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 201', () => pm.response.to.have.status(201));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Beneficiaries",
+      "item": [
+        {
+          "name": "GET /api/beneficiaries",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/beneficiaries", "host": ["{{baseUrl}}"], "path": ["api", "beneficiaries"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('data is array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "POST /api/beneficiaries",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipient_name\": \"Emma Watson\",\n  \"recipient_account\": \"0123456789109\",\n  \"recipient_bank\": \"Citibank\",\n  \"branch_name\": \"New York\",\n  \"transfer_type\": \"another_bank\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/beneficiaries", "host": ["{{baseUrl}}"], "path": ["api", "beneficiaries"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 201', () => pm.response.to.have.status(201));",
+                "const json = pm.response.json();",
+                "if (json.data && json.data.id) { pm.collectionVariables.set('beneficiaryId', json.data.id); }"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "DELETE /api/beneficiaries/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/beneficiaries/{{beneficiaryId}}", "host": ["{{baseUrl}}"], "path": ["api", "beneficiaries", "{{beneficiaryId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Transfer Recipients",
+      "item": [
+        {
+          "name": "GET /api/transfer-recipients",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/transfer-recipients", "host": ["{{baseUrl}}"], "path": ["api", "transfer-recipients"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "const json = pm.response.json();",
+                "if (json.data && json.data.length > 0) { pm.collectionVariables.set('recipientId', json.data[0].id); }"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "POST /api/transfer-recipients",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipient_name\": \"Justin Bieber\",\n  \"recipient_account\": \"12788980890\",\n  \"recipient_bank\": \"FinPay Bank\",\n  \"transfer_type\": \"card_number\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transfer-recipients", "host": ["{{baseUrl}}"], "path": ["api", "transfer-recipients"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 201', () => pm.response.to.have.status(201));",
+                "const json = pm.response.json();",
+                "if (json.data && json.data.id) { pm.collectionVariables.set('recipientId', json.data.id); }"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "DELETE /api/transfer-recipients/:id",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/transfer-recipients/{{recipientId}}", "host": ["{{baseUrl}}"], "path": ["api", "transfer-recipients", "{{recipientId}}"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"] }
+          }]
+        },
+        {
+          "name": "GET /api/transfer/fee",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/transfer/fee?amount=1000",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "transfer", "fee"],
+              "query": [{ "key": "amount", "value": "1000" }]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('fee = 10', () => pm.expect(pm.response.json().data.fee).to.eql(10));"
+              ]
+            }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Transfer",
+      "item": [
+        {
+          "name": "POST /api/transfer/transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_card_id\": \"{{cardId}}\",\n  \"to_account\": \"4276550098765432\",\n  \"amount\": 500,\n  \"recipient_name\": \"Emma Watson\",\n  \"description\": \"За обед\",\n  \"save_beneficiary\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transfer/transfer", "host": ["{{baseUrl}}"], "path": ["api", "transfer", "transfer"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('transactionId present', () => pm.expect(pm.response.json().data.transactionId).to.be.a('string'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "POST /api/transfer/transfer (негативный: недостаточно средств)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from_card_id\": \"{{cardId}}\",\n  \"to_account\": \"4276550098765432\",\n  \"amount\": 999999999,\n  \"recipient_name\": \"Emma Watson\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/transfer/transfer", "host": ["{{baseUrl}}"], "path": ["api", "transfer", "transfer"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 500', () => pm.response.to.have.status(500));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Withdraw",
+      "item": [
+        {
+          "name": "POST /api/withdraw",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": \"{{cardId}}\",\n  \"phone\": \"+8564757899\",\n  \"amount\": 100\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/withdraw", "host": ["{{baseUrl}}"], "path": ["api", "withdraw"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 201', () => pm.response.to.have.status(201));",
+                "pm.test('status pending', () => pm.expect(pm.response.json().data.status).to.eql('pending'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "POST /api/withdraw (негативный: сумма <= 0)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"account_id\": \"{{cardId}}\",\n  \"phone\": \"+8564757899\",\n  \"amount\": 0\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/withdraw", "host": ["{{baseUrl}}"], "path": ["api", "withdraw"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"] }
+          }]
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "item": [
+        {
+          "name": "GET /api/search",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/search?q=Visa&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "search"],
+              "query": [
+                { "key": "q", "value": "Visa" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          },
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "pm.test('status 200', () => pm.response.to.have.status(200));",
+                "pm.test('data is array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+              ]
+            }
+          }]
+        },
+        {
+          "name": "GET /api/search (без параметра q)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/search", "host": ["{{baseUrl}}"], "path": ["api", "search"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"] }
+          }]
+        }
+      ]
+    }
+  ]
+}
