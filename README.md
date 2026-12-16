@@ -46,6 +46,18 @@ https://github.com/user-attachments/assets/ffaf6be8-1449-444d-baab-afcd10e52216
 
 https://github.com/user-attachments/assets/457e184c-d612-4ce8-a6fa-b9fb7ba29abd
 
+Переводы
+
+https://github.com/user-attachments/assets/f6d8c55b-ce4c-4c1e-930d-31d58a798814
+
+Снятие денег
+
+https://github.com/user-attachments/assets/f452359c-765a-468c-be3b-5c2fbb6e8dca
+
+Депозиты
+
+https://github.com/user-attachments/assets/c7c397d2-da22-47c1-8719-391e802fdd7d
+
 Бенефициары
 
 https://github.com/user-attachments/assets/7e82271a-b158-4107-9b93-3af89d56203b
