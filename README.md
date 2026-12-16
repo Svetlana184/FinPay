@@ -88,7 +88,7 @@ https://github.com/user-attachments/assets/cbc98988-431a-4bea-839d-7e538cef0616
 ```
 Диаграммы созданы по нотации UML с помощью Draw.io.
 
-База данных спроектирована в СУБД DBeaver на PostgreSQL с соблюдением третьей нормальной формы.
+База данных спроектирована в DBeaver на PostgreSQL с соблюдением третьей нормальной формы.
 
 API созданы в среде Microsoft Visual Studio Code на Node.js.
 
