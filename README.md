@@ -10,38 +10,67 @@
 4.	Управление личными финансами — статистика расходов/доходов и исто-рия операций.
 5.	Управление банковскими продуктами — картами и аккаунтами пользова-теля.
 
-Элементы системы:
-1. [База данных]()
+## Элементы системы:
+1. [База данных](https://github.com/Svetlana184/FinPay/blob/main/%D1%81%D0%BA%D1%80%D0%B8%D0%BF%D1%82/final_script.txt)
 2. [API](https://github.com/Svetlana184/finpay-back.git)
 3. [Мобильное приложение](https://github.com/Svetlana184/fin_pay.git)
+4. [Пояснительная записка](https://github.com/Svetlana184/FinPay/blob/main/%D1%82%D0%B5%D0%BA%D1%81%D1%82/%D0%BA%D1%83%D1%80%D1%81%D0%BE%D0%B2%D0%B0%D1%8F_%D0%B1%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B5_%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5.docx)
 
 ## Видео-демонстрация работы приложения
 
-## Работа с приложением
-
 ### Экран входа
+
+Вход в приложение
+
+https://github.com/user-attachments/assets/4584024e-beab-4549-8683-67e76a3bfc81
+
+Регистрация
+
+https://github.com/user-attachments/assets/d8381670-edbf-4d90-b1a4-2f2e0a554f74
+
+Восстановление пароля
+
+https://github.com/user-attachments/assets/a500fe46-2d84-4f03-98e2-0063953b6793
 
 ### Основная страница
 
+Переключение вкладок
+
+https://github.com/user-attachments/assets/c68763fd-291d-421d-b7b9-aa4defdaf32e
+
+Список карточек
+
+https://github.com/user-attachments/assets/ffaf6be8-1449-444d-baab-afcd10e52216
+
+Аккаунты и карточки
+
+https://github.com/user-attachments/assets/457e184c-d612-4ce8-a6fa-b9fb7ba29abd
+
+Бенефициары
+
+https://github.com/user-attachments/assets/7e82271a-b158-4107-9b93-3af89d56203b
+
+Отчет о транзакциях
+
+https://github.com/user-attachments/assets/05e39fff-ad3d-4601-a053-d2b98289bf9e
+
 ### Вкладка "Поиск"
 
-#### Поиск банкоматов
+Карта банкоматов
 
-#### Курсы валют
+https://github.com/user-attachments/assets/501512d3-972d-4ebf-9465-7cdcd8e9a134
 
-#### Обмен валюты
+Курсы валют, конвертация валюты
 
-### Переводы
+https://github.com/user-attachments/assets/3dc8a22d-14d4-4fee-b1f0-5f382a05a4c8
 
 ### Сообщения
 
+https://github.com/user-attachments/assets/c00050a4-cdc6-4cfa-a614-9ba3b74493cd
+
 ### Настройки
 
-### Аккаунты
-
-### Карты
-
-### Налоги
+https://github.com/user-attachments/assets/cbc98988-431a-4bea-839d-7e538cef0616
 
 ## Техническая часть
 ```
