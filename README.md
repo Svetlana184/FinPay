@@ -5,7 +5,7 @@
 ```
 ## Элементы системы:
 1. [Дизайн](https://github.com/Svetlana184/FinPay/blob/main/resources/figma.txt)
-2. [База данных]([https://github.com/Svetlana184/FinPay/blob/main/%D1%81%D0%BA%D1%80%D0%B8%D0%BF%D1%82/final_script.txt](https://github.com/Svetlana184/FinPay/tree/main/database))
+2. [База данных]([https://github.com/Svetlana184/FinPay/blob/main/%D1%81%D0%BA%D1%80%D0%B8%D0%BF%D1%82/final_script.txt](https://github.com/Svetlana184/FinPay/tree/main/database)
 3. [API](https://github.com/Svetlana184/finpay-back.git)
 4. [Postman коллекция](https://github.com/Svetlana184/FinPay/tree/main/test)
 5. [Мобильное приложение](https://github.com/Svetlana184/fin_pay.git)
