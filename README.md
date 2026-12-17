@@ -62,6 +62,10 @@ https://github.com/user-attachments/assets/c7c397d2-da22-47c1-8719-391e802fdd7d
 
 https://github.com/user-attachments/assets/7e82271a-b158-4107-9b93-3af89d56203b
 
+Уплата налогов
+
+https://github.com/user-attachments/assets/ce09692c-775c-471f-b549-36a1be29188d
+
 Отчет о транзакциях
 
 https://github.com/user-attachments/assets/05e39fff-ad3d-4601-a053-d2b98289bf9e
