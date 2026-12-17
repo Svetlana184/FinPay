@@ -5,10 +5,11 @@
 ```
 ## Элементы системы:
 1. [Дизайн](https://github.com/Svetlana184/FinPay/blob/main/resources/figma.txt)
-2. [База данных](https://github.com/Svetlana184/FinPay/blob/main/%D1%81%D0%BA%D1%80%D0%B8%D0%BF%D1%82/final_script.txt)
+2. [База данных]([https://github.com/Svetlana184/FinPay/blob/main/%D1%81%D0%BA%D1%80%D0%B8%D0%BF%D1%82/final_script.txt](https://github.com/Svetlana184/FinPay/tree/main/database))
 3. [API](https://github.com/Svetlana184/finpay-back.git)
-4. [Мобильное приложение](https://github.com/Svetlana184/fin_pay.git)
-5. [Пояснительная записка](https://github.com/Svetlana184/FinPay/blob/main/%D1%82%D0%B5%D0%BA%D1%81%D1%82/%D0%BA%D1%83%D1%80%D1%81%D0%BE%D0%B2%D0%B0%D1%8F_%D0%B1%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B5_%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5.docx)
+4. [Postman коллекция](https://github.com/Svetlana184/FinPay/tree/main/test)
+5. [Мобильное приложение](https://github.com/Svetlana184/fin_pay.git)
+6. [Пояснительная записка](https://github.com/Svetlana184/FinPay/blob/main/%D1%82%D0%B5%D0%BA%D1%81%D1%82/%D0%BA%D1%83%D1%80%D1%81%D0%BE%D0%B2%D0%B0%D1%8F_%D0%B1%D0%B0%D0%BD%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B5_%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5.docx)
 
 Область применения охватывает:
 1.	Розничный цифровой банкинг — повседневные операции частных лиц: переводы, оплата счетов, контроль счетов и карт.
